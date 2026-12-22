@@ -5,23 +5,18 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        page: 'var(--page)',
-        card: 'var(--card)',
-        hairline: 'var(--hairline)',
+        bg: 'var(--bg)',
         ink: 'var(--ink)',
         muted: 'var(--muted)',
-        'accent-text': 'var(--accent-text)',
+        line: 'var(--line)',
         accent: 'var(--accent)',
+        'accent-ink': 'var(--accent-ink)',
+      },
+      spacing: {
+        pad: 'var(--pad)',
       },
       maxWidth: {
-        measure: '68ch',
-      },
-      boxShadow: {
-        soft: '0 1px 3px rgb(0 0 0 / 0.06)',
-        'soft-lg': '0 4px 12px rgb(0 0 0 / 0.08)',
-      },
-      borderRadius: {
-        card: '10px',
+        measure: '64ch',
       },
     },
   },

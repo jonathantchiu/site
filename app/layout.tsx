@@ -1,31 +1,24 @@
-import type { Metadata } from 'next';
-import { Inter, Archivo, Fredoka, Patrick_Hand } from 'next/font/google';
+import type { Metadata, Viewport } from 'next';
+import { Archivo, Instrument_Sans, JetBrains_Mono } from 'next/font/google';
 import { Nav } from '@/components/Nav';
 import './globals.css';
 
-const inter = Inter({ subsets: ['latin'], variable: '--font-body', display: 'swap' });
-// Archivo at weight 800 is the display face (spec: v3 editorial layout).
-// Fredoka's rounded letterforms do not tighten, so oversized type with
-// negative tracking read as cramped rather than editorial; Archivo does.
+const body = Instrument_Sans({ subsets: ['latin'], variable: '--font-body', display: 'swap' });
+
+// Archivo is variable on both weight and width. The display face runs it at
+// 900 weight and 125% width, and the hero shader draws the name with the
+// same face (it reads --font-display off the root element).
 const archivo = Archivo({
   subsets: ['latin'],
-  weight: ['700', '800'],
+  axes: ['wdth'],
   variable: '--font-display',
   display: 'swap',
 });
 
-// Bento's two faces, used only by the home page's cat game (the scene
-// cats, pickups and inventory) so it looks like it came from the app.
-const fredoka = Fredoka({
+const mono = JetBrains_Mono({
   subsets: ['latin'],
-  weight: ['500', '600', '700'],
-  variable: '--font-game',
-  display: 'swap',
-});
-const patrickHand = Patrick_Hand({
-  subsets: ['latin'],
-  weight: '400',
-  variable: '--font-hand',
+  weight: ['400', '500'],
+  variable: '--font-mono',
   display: 'swap',
 });
 
@@ -34,23 +27,26 @@ export const metadata: Metadata = {
   description: 'CS student at UCLA. Interned at SoFi on AI guardrails. Makes small apps on the side.',
 };
 
+export const viewport: Viewport = {
+  themeColor: '#0b0b0a',
+  colorScheme: 'dark',
+};
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${archivo.variable} ${fredoka.variable} ${patrickHand.variable}`}>
+    <html lang="en" className={`${body.variable} ${archivo.variable} ${mono.variable}`}>
       <body className="font-[family-name:var(--font-body)]">
         <a
           href="#content"
-          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:border-2 focus:border-ink focus:bg-page focus:px-4 focus:py-2"
+          className="label sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:bg-accent focus:px-4 focus:py-3 focus:text-accent-ink"
         >
-          Skip to content
+          Skip to Content
         </a>
         <Nav />
-        {/* No max-w/padding here: the home page's Scene sections are
-            full-bleed. Interior reading pages (projects, experience, the
-            not-found page) apply their own max-w-3xl px-4 py-10 wrapper. */}
         <main id="content">{children}</main>
-        <footer className="mx-auto max-w-3xl border-t border-hairline px-4 py-8 text-[17px] text-muted">
-          Built by Jonathan Chiu.
+        <footer className="flex flex-wrap items-end justify-between gap-4 border-t border-line px-pad py-8 text-muted">
+          <span className="label">© Jonathan Chiu</span>
+          <span className="label">Los Angeles · Built by hand, rendered in 1&#8209;bit</span>
         </footer>
       </body>
     </html>

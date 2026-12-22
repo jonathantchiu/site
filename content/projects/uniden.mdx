@@ -1,0 +1,111 @@
+---
+title: Uniden R7
+year: '2026'
+hook: Custom firmware that swaps a radar detector's black screens for pixel-art landscapes that follow the time of day.
+stack: ['Embedded firmware', 'Binary patching', 'Pixel art']
+repo: https://github.com/jonathantchiu/uniden
+cover: /projects/uniden/hanami_home_day.png
+coverWidth: 528
+coverHeight: 180
+pixelArt: true
+featured: false
+---
+
+## The problem
+
+The Uniden R7 is a good radar detector with a boring screen. Stock firmware
+1.53 draws white digits on black. It sits on the windshield in front of you for
+every drive, so I wanted it to look like something.
+
+## What I built
+
+Two custom firmware builds on top of stock US firmware 1.53. Both replace the
+stock screens with a landscape that changes with the time of day.
+
+- **Hanami Edition:** cherry blossoms, Mt. Fuji, a pagoda and Mochi the dog.
+  Mochi runs across the screen at startup and barks twice.
+- **Summit Edition:** mountains and a pine forest.
+
+<PixelShot src="/projects/uniden/stock_home.png" alt="Stock R7 firmware 1.53 home screen: white speed digits on a black background" width="528" height="180" />
+
+<PixelShot src="/projects/uniden/hanami_home_day.png" alt="Hanami Edition home screen in the day theme, with cherry blossoms, Mt. Fuji, a pagoda and Mochi the dog beside the speed" width="528" height="180" />
+
+<PixelShot src="/projects/uniden/hanami_alert_dusk.png" alt="Hanami Edition Ka-band alert at dusk, with a kunai direction arrow and a signal meter made of paper lanterns" width="528" height="180" />
+
+<PixelShot src="/projects/uniden/summit_home_night.png" alt="Summit Edition home screen at night, with mountains, a pine forest and a crescent moon" width="528" height="180" />
+
+## How it works
+
+There are four themes: day, dawn, dusk and night. At power-up the light sensor
+picks day or night. Once GPS has a fix, the theme follows sunrise and sunset
+for Los Angeles, with two-hour windows for dawn and dusk. Theme time is pinned
+to Pacific Standard Time, so daylight saving never moves the themes.
+
+Alerts, laser, volume, GPS and menu screens draw on top of the landscape. The
+background lights go out during an alert so the alert stands out. In Hanami
+the signal meter is a blossom branch by day and a row of lanterns by night, and
+the alert direction arrows are kunai.
+
+Detection, GPS, voice and settings work the same as stock.
+
+## Under the hood
+
+Uniden doesn't publish the R7's source code, so nothing here was cracked or
+leaked. The whole UI is built by reverse engineering the official firmware
+binary.
+
+### Taking the update apart
+
+The `.bin` update file is a container. It holds separate images for the
+display processor, the radar DSP, the GPS chip, the sound bank and the camera
+database. The theme only touches the display image and the sound bank.
+
+### Mapping the firmware
+
+I disassembled the display firmware with Ghidra and Capstone and mapped:
+
+- **Drawing routines:** the 1-bit, 2-bit and RGB565 image blitters, rectangle
+  fill and the font renderer.
+- **Screens:** home, alert, laser, boot logo and self test.
+- **RAM:** where the firmware keeps speed, GPS fix and time, settings and
+  alert state.
+
+### Testing without the detector
+
+A Unicorn-based emulator runs the real firmware on a PC and captures what it
+draws to the 176 × 60 display. Every screen can be rendered and checked
+before anything gets flashed. The startup and drive sequence on this site's
+home page is rendered the same way, from the release firmware.
+
+### Writing the theme
+
+- The theme is written in C and compiled for the Cortex-M4 with Zig's Clang
+  toolchain.
+- The pixel art is stored as compact palette sprites.
+- A custom linker script packs the code and art into flash freed up from the
+  stock graphics and code the theme replaces.
+
+### Hooking the stock code
+
+- Each patched function gets a `b.w` branch at its entry point. Before
+  patching, the build checks that the original bytes are what it expects.
+- The hooks draw the landscape first, so the stock text and numbers land on
+  top of it.
+- Where a stock graphic has to go, the hook drops it based on the caller's
+  return address.
+
+### Mochi's barks
+
+The two barks are 16 kHz clips converted to the detector's 8-bit format and
+added to unused sound-bank slots. All 250 stock clips stay. During startup,
+commands to the audio chip lower the volume by 12 dB for the barks and then
+restore it.
+
+### Packing it back up
+
+The container is re-encoded at the same size as the stock file, and its
+version tags are bumped so Uniden's official update tool accepts and flashes
+it. Each edition carries its own screen version, so switching between Hanami,
+Summit and stock always replaces the screen.
+
+This is an unofficial modification, not made or supported by Uniden.

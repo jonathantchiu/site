@@ -66,44 +66,15 @@ describe('static export output', () => {
     }
   });
 
-  // BoxReveal's box and SceneCat's per-scene cat are both client-only
-  // overlays driven by post-hydration state (motionEnabled/mounted start
-  // false). Static export has no browser, so their markup must be entirely
-  // absent from the server-rendered HTML — a no-JS reader should see the
-  // section content plainly, with no box on top of it and no cat beside it.
-  it('ships the home page with no box or cat overlay, only plain section content', () => {
-    const file = join(OUT_DIR, 'index.html');
-    const html = readFileSync(file, 'utf8');
-
-    // The wormhole/portal mechanic is gone entirely (v3.1: the cat,
-    // reworked) — none of its markers should ever reappear.
-    expect(html).not.toMatch(/portal-cycle/);
-    expect(html).not.toMatch(/cat-portal-pounce/);
-    expect(html).not.toMatch(/cat-wormhole/);
-    expect(html).not.toMatch(/wormhole/i);
-    expect(html).not.toMatch(/box-sitting|box-tumble|box-knocked/);
-    // No cat sprite of any kind ships in the static HTML.
-    expect(html).not.toMatch(/mascot\/cat-/);
-    expect(html).not.toMatch(/mascot\/cosmetics\//);
-    expect(html).not.toMatch(/cat-pop-in/);
-
-    // The content the box/cat would otherwise sit on top of is present and
-    // readable in the raw HTML.
+  // The hero name is drawn by WebGL, but the static HTML must still carry
+  // a real <h1> and every section, so no-JS readers and crawlers get the page.
+  it('ships the home page with a real h1 and every section in plain HTML', () => {
+    const html = readFileSync(join(OUT_DIR, 'index.html'), 'utf8');
+    expect(html).toMatch(/<h1[^>]*>Jonathan(?:<!-- -->)? <br\/>Chiu<\/h1>/);
+    expect(html).toContain('Selected Work');
     expect(html).toContain('Experience');
-    expect(html).toContain('Projects');
-  });
-
-  // v3.1 spec: section color bands. Each home scene carries data-band, and
-  // the warm/dark bands redefine --ink/--muted/--accent-text/--card/
-  // --hairline. Confirms the actual emitted HTML/CSS carries those markers,
-  // not just the component source.
-  it('ships the home page with data-band attributes on every scene', () => {
-    const file = join(OUT_DIR, 'index.html');
-    const html = readFileSync(file, 'utf8');
-
-    expect(html).toMatch(/data-band="light"/);
-    expect(html).toMatch(/data-band="warm"/);
-    expect(html).toMatch(/data-band="dark"/);
+    expect(html).toContain('Say Hi');
+    expect(html).not.toMatch(/mascot\//);
   });
 
   it('every image src emitted in the static export is prefixed with the base path', () => {

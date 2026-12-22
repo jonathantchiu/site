@@ -46,52 +46,36 @@ the same numbers work at any render size.
 
 ## Screenshots
 
-<Screenshot base="/projects/bento/home" alt="Bento home screen showing today's remaining budget, the pet, and a running list of today's expenses" width="1200" height="2478" />
+<Screenshot device="phone" base="/projects/bento/home" alt="Bento home screen showing today's remaining budget, the pet, and a running list of today's expenses" width="1200" height="2478" />
 
 The home screen leads with what is left to spend today. The pet sits directly
 under that number, so you see both at once.
 
-<Screenshot base="/projects/bento/journal" alt="Bento expense journal grouped by day with category icons and amounts" width="1200" height="2485" />
+<Screenshot device="phone" base="/projects/bento/journal" alt="Bento expense journal grouped by day with category icons and amounts" width="1200" height="2485" />
 
 Every logged expense lands here, grouped by day. Logging is the only part of
 the app that asks you to type. The pet and the budget bar are read-only, so the
 typing gets a screen to itself with nothing competing for attention.
 
-<Screenshot base="/projects/bento/money" alt="Bento money screen with the daily allowance breakdown and a rollover indicator" width="1200" height="2482" />
+<Screenshot device="phone" base="/projects/bento/money" alt="Bento money screen with the daily allowance breakdown and a rollover indicator" width="1200" height="2482" />
 
 This is where the daily allowance gets computed. Rollover from days under
 budget, a warning state for days over. Anyone who wants to check the math
 behind the pet's mood can find all of it here.
 
-<Screenshot base="/projects/bento/pet" alt="Bento pet screen with the cat, its XP bar, and equipped cosmetics" width="1200" height="2484" />
+<Screenshot device="phone" base="/projects/bento/pet" alt="Bento pet screen with the cat, its XP bar, and equipped cosmetics" width="1200" height="2484" />
 
 XP and equipped cosmetics live on the pet screen. This is the view the
 anchor-table bug below broke. Cosmetics showed as equipped in state and
 rendered nowhere on this exact screen.
 
-<Screenshot base="/projects/bento/stats" alt="Bento stats screen with a week-over-week spending trend line" width="1200" height="2481" />
+<Screenshot device="phone" base="/projects/bento/stats" alt="Bento stats screen with a week-over-week spending trend line" width="1200" height="2481" />
 
 A week-over-week trend line. I added it after two weeks of using the app
 myself, when a single day's number kept telling me nothing about whether the
 habit was sticking.
 
-<Screenshot base="/projects/bento/store" alt="Bento store screen listing cosmetics purchasable with earned pet XP" width="1200" height="2487" />
+<Screenshot device="phone" base="/projects/bento/store" alt="Bento store screen listing cosmetics purchasable with earned pet XP" width="1200" height="2487" />
 
 Cosmetics cost XP you earn by staying under budget. The app takes no real
 money.
-
-## What broke
-
-Equipped cosmetics did not render. The shop marked items owned and equipped,
-the state was correct, and the pet showed nothing.
-
-Item identity had two spellings. The anchor table keyed the cowboy hat as
-`'cowboy hat'` with a space. The asset table keyed the same item as
-`cowboy_hat`. Lookups against one table succeeded and the other returned
-`undefined`, so the sprite resolved to a real image with no position and
-rendered at zero size. It looked like a missing image file for longer than it
-should have.
-
-The fix was one canonical item id, with both the asset path and the anchor
-derived from it. The two tables cannot drift apart now. This website normalizes
-those ids on the way in for the same reason.

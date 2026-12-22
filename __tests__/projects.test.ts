@@ -8,6 +8,7 @@ import {
   getProjectSlugs,
   sortByYearDesc,
   selectFeatured,
+  parseGallery,
   type Project,
 } from '@/lib/projects';
 
@@ -25,7 +26,9 @@ function makeProject(overrides: Partial<Project>): Project {
     coverWidth: 768,
     coverHeight: 1024,
     featured: false,
+    pixelArt: false,
     content: 'x'.repeat(250),
+    gallery: [],
     ...overrides,
   };
 }
@@ -34,7 +37,7 @@ describe('getAllProjects', () => {
   it('returns every project in content/projects', () => {
     const projects = getAllProjects();
     expect(projects.length).toBeGreaterThanOrEqual(2);
-    expect(projects.map((p) => p.slug).sort()).toEqual(['bento', 'cognify']);
+    expect(projects.map((p) => p.slug).sort()).toEqual(['bento', 'cognify', 'uniden']);
   });
 
   it('sorts newest year first', () => {
@@ -113,7 +116,7 @@ describe('parse() cover dimension fallback', () => {
 
 describe('getProjectSlugs', () => {
   it('returns one slug per project', () => {
-    expect(getProjectSlugs().sort()).toEqual(['bento', 'cognify']);
+    expect(getProjectSlugs().sort()).toEqual(['bento', 'cognify', 'uniden']);
   });
 });
 
@@ -146,5 +149,29 @@ describe('selectFeatured', () => {
       makeProject({ slug: 'c', featured: true }),
     ];
     expect(selectFeatured(input).map((p) => p.slug)).toEqual(['a', 'c']);
+  });
+});
+
+describe('parseGallery', () => {
+  it('reads base, alt and real dimensions from Screenshot tags', () => {
+    const shots = parseGallery(
+      'Intro\n<Screenshot base="/projects/x/a" alt="First screen" width="1200" height="2478" />\ntext\n<Screenshot base="/projects/x/b" alt="Second" />',
+    );
+    expect(shots).toEqual([
+      { base: '/projects/x/a', alt: 'First screen', width: 1200, height: 2478 },
+      { base: '/projects/x/b', alt: 'Second', width: 768, height: 1024 },
+    ]);
+  });
+
+  it('reads PixelShot tags as single native-size pixel-art images', () => {
+    expect(parseGallery('<PixelShot src="/projects/r/a.png" alt="Home" width="528" height="180" />')).toEqual([
+      { base: '/projects/r/a.png', alt: 'Home', width: 528, height: 180, pixel: true },
+    ]);
+  });
+
+  it('gives every featured project at least two gallery layers', () => {
+    for (const p of getFeaturedProjects()) {
+      expect(p.gallery.length, p.slug).toBeGreaterThanOrEqual(2);
+    }
   });
 });

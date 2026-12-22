@@ -4,9 +4,9 @@ year: '2026'
 hook: Turns class notes into flashcards, quizzes, and study plans.
 stack: ['React', 'Vite', 'FastAPI', 'PostgreSQL', 'OpenAI API', 'Docker']
 repo: https://github.com/jonathantchiu/Cognify
-cover: /projects/cognify/notes
+cover: /projects/cognify/notes_spiral
 coverWidth: 768
-coverHeight: 558
+coverHeight: 480
 featured: true
 ---
 
@@ -26,6 +26,12 @@ The latest one loads when you come back, and the full history stays available.
 Flashcards flip, shuffle, and move with the keyboard. Quizzes are multiple
 choice, reveal per question, and end with a score. Study plans are checkable
 tasks, and the progress persists per note or group.
+
+The notes themselves live on a spiral. Scroll, drag, or use the arrow keys to
+turn through them, and the selected note opens in a detail card beside it.
+Each note keeps its own paper colour, which follows it into the grid view and
+onto the header of its study page. There's a grid view for scanning, and a
+dark mode.
 
 ## How it works
 
@@ -48,35 +54,48 @@ needs no API key and no database.
 
 ## Screenshots
 
-<Screenshot base="/projects/cognify/notes" alt="Cognify notes list with a note selected and generation options for flashcards, quiz, or study plan" width="1200" height="872" />
+<Screenshot base="/projects/cognify/notes_spiral" alt="Cognify notes arranged on a 3D spiral, with a detail card for the selected note and a row of paper colours" width="1200" height="750" />
 
-Every note, and every group of notes, offers the same three generation actions
-in one place. That is the `POST /api/{notes|groups}/{id}/{kind}` shape from the
-API showing up in the UI. One flow covers all three.
+The spiral is the home screen. The note in front gets the detail card, where
+you can change its colour or open it. The counter on the left shows where you
+are in the stack.
 
-<Screenshot base="/projects/cognify/flashcard_practice" alt="Cognify flashcard practice view with a flipped card and shuffle control" width="1200" height="883" />
+<Screenshot base="/projects/cognify/notes_grid" alt="Cognify notes shown as coloured index cards in a three-column grid" width="1200" height="750" />
 
-Flip, shuffle, and keyboard navigation live here. The card flips in place
-instead of swapping to a new element, so your position in the deck stays put
-while you work through it.
+The grid shows every note as an index card, for when you know what you're
+looking for. Search and sorting work in both views.
 
-<Screenshot base="/projects/cognify/quiz_practice" alt="Cognify quiz practice view with a multiple-choice question and per-question reveal" width="1200" height="885" />
+<Screenshot base="/projects/cognify/notes_grouping" alt="Cognify grid in select mode with two notes checked and a Group Notes button" width="1200" height="750" />
 
-Each question reveals correctness the moment you answer. A generated quiz finds
-the gap while the material is still in front of you. You do not wait for the
-final score to hear about it.
+Select two or more notes and bundle them into a group. Several lectures
+combine into one source, and a single generation call covers all of them.
+That's what makes a midterm-sized study set possible.
 
-<Screenshot base="/projects/cognify/plan_practice" alt="Cognify study plan view with a seven-day checklist and per-day progress" width="1200" height="883" />
+<Screenshot base="/projects/cognify/note_preview" alt="Cognify note page with a blue header, tabs for flashcards, quiz and study plan, and the source note below" width="1200" height="750" />
 
-The generated seven-day plan is a checklist. Progress is tracked per task and
-persists per note or group, so opening it on day four shows you what is still
-outstanding.
+Every note and every group gets the same three tabs: flashcards, quiz, and
+study plan. That's the `POST /api/{notes|groups}/{id}/{kind}` shape from the
+API showing up in the UI. The source note stays underneath while you study.
 
-<Screenshot base="/projects/cognify/groups" alt="Cognify note groups view showing several lectures combined into one generation source" width="1200" height="876" />
+<Screenshot base="/projects/cognify/flashcard_practice" alt="Cognify flashcard practice with a flipped card showing the answer, and previous and next controls" width="1200" height="983" />
 
-Grouping is what makes a midterm-scale study set possible. Several lectures'
-notes combine into one source, and a single generation call produces flashcards
-or a plan that spans all of them.
+The card flips in place instead of swapping to a new element, so your place
+in the deck stays put. Space flips, the arrow keys move, and shuffle mixes the
+deck.
+
+<Screenshot base="/projects/cognify/quiz_practice" alt="Cognify multiple-choice quiz with one question answered correctly and a progress ring" width="1200" height="750" />
+
+Each question tells you right away if you got it. The quiz finds the gap
+while the material is still in front of you, not at the final score.
+
+<Screenshot base="/projects/cognify/plan_practice" alt="Cognify seven-day study plan with a progress bar and checked-off tasks under each day" width="1200" height="983" />
+
+The seven-day plan is a checklist. Progress is saved per task, so opening it
+on day four shows what's still left.
+
+<Screenshot base="/projects/cognify/notes_spiral_dark" alt="Cognify note spiral in dark mode" width="1200" height="750" />
+
+Dark mode keeps the paper colours and dims everything around them.
 
 ## What broke
 

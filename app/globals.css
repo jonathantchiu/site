@@ -2,368 +2,251 @@
 @tailwind components;
 @tailwind utilities;
 
+/* One dark ground, one bone-white ink, one signal accent. The hero shader
+   (components/DitherField.tsx) reads these same three values so the WebGL
+   canvas and the DOM never drift apart. */
 :root {
-  --page: #FDFCFA;
-  --card: #FFFFFF;
-  --hairline: #EDE8E2;
-  --ink: #22201D;
-  --muted: #57524B;
-  --accent-text: #A34818;
-  --accent: #C25A22;
+  --bg: #0b0b0a;
+  --ink: #ecebe4;
+  --muted: #8f8d85;
+  --line: #262522;
+  --accent: #1bb8d9;
+  --accent-ink: #0b0b0a;
+  --pad: clamp(1rem, 4vw, 3rem);
 }
 
-/* The site does not follow the OS color scheme. The alternating section
-   bands below (light / warm / dark) ARE the color design: a light ground
-   carries dark text, the dark ground carries light text, and that holds on
-   every device. An OS-driven inversion on top of that flattened all four
-   bands into one dark wash and erased the section breaks entirely, which is
-   the opposite of what the bands exist to do. color-scheme is pinned to
-   light so form controls and scrollbars match the page rather than the OS. */
 html {
-  background: var(--page);
-  color-scheme: light;
-}
-
-/* Section color bands (v3.1 spec: section color bands). Each home-page
-   Scene carries data-band="light|warm|dark" (components/Scene.tsx). "light"
-   needs no token overrides — it matches the :root defaults exactly — so
-   only "warm" and "dark" redefine --ink/--muted/--accent-text/--card/
-   --hairline. Values are the exact, pre-contrast-checked pairs from the
-   spec; do not substitute.
-
-   CRITICAL: redefining a custom property inside this scope only changes
-   what var(--ink) RESOLVES TO for elements inside the scope — it does
-   nothing for the plain `color` property itself. `body { color: var(--ink)
-   }` computes to one fixed value (the root #22201D) once, and by normal
-   CSS inheritance every descendant with no color declaration of its own
-   inherits that already-computed value, not the variable — the variable is
-   long gone by then. An element inside [data-band="dark"] with no explicit
-   text-ink/text-muted/text-accent-text class (e.g. a <p> with no color
-   utility at all) therefore stays body's #22201D even though it is sitting
-   on a #22201D background: invisible at 1:1 contrast. This bit
-   components/EntryRow.tsx's subtitle <p>, which has no color class.
-   The fix is to give the band scope itself an explicit `color` declaration,
-   so inheritance restarts from a value that IS re-evaluated per band —
-   var(--ink) resolved with this rule's own cascaded --ink, not body's frozen
-   one. Every text element inside a scene that has no explicit color class
-   of its own now correctly falls back to its band's ink color instead of
-   the root's.
-   [data-band] matches the <section> itself, so each band's own tokens win
-   for everything inside it. */
-[data-band] {
+  background: var(--bg);
   color: var(--ink);
+  color-scheme: dark;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: rgb(27 184 217 / 0.25);
 }
 
-[data-band='light'] {
-  background: #FDFCFA;
-  /* This band declares its own full token set rather than inheriting from
-     :root, even though the values match the root defaults. Relying on
-     inheritance is what produced a light-on-light 1.12:1 heading once
-     before: a band's ground is fixed, so its foregrounds must be fixed with
-     it rather than tracking whatever :root resolves to. */
-  --ink: #22201D;
-  --muted: #57524B;
-  --accent-text: #A34818;
-  --card: #FFFFFF;
-  --hairline: #EDE8E2;
+@media (pointer: fine) {
+  html {
+    overscroll-behavior: none;
+  }
 }
-
-[data-band='warm'] {
-  background: #F4EBE0;
-  --ink: #22201D;
-  --muted: #57524B;
-  --accent-text: #A34818;
-  /* Card stays white: still reads as a distinct raised surface against the
-     warmer #F4EBE0 ground. Hairline is stepped a shade darker than the v1
-     #EDE8E2 value, which nearly disappears against this warmer background;
-     #E4D6C4 stays a quiet rule rather than a harsh line. */
-  --card: #FFFFFF;
-  --hairline: #E4D6C4;
-}
-
-[data-band='dark'] {
-  background: #22201D;
-  --ink: #FDFCFA;
-  --muted: #B5AEA5;
-  --accent-text: #E8874D;
-  /* Picked for the dark band: --card #2C2924 is one step lighter than the
-     #22201D ground (luminance ~0.0177 vs ~0.0136), enough to read as a
-     raised surface without looking like a separate hue. --hairline #3A362E
-     sits a further step up again, giving a visible-but-quiet rule on top of
-     that card (and against the band background directly), rather than the
-     stark white a straight token flip would produce. */
-  --card: #2C2924;
-  --hairline: #3A362E;
-}
-
-
 
 body {
-  background: var(--page);
+  background: var(--bg);
   color: var(--ink);
   font-size: 17px;
-  line-height: 1.6;
-  -webkit-text-size-adjust: 100%;
+  line-height: 1.55;
+  touch-action: manipulation;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-ink);
 }
 
 h1, h2, h3 {
-  line-height: 1.25;
   text-wrap: balance;
 }
 
-/* Inline code (API routes, flags) can contain long slash-delimited strings
-   with no natural break point, which overflows narrow viewports. */
+p {
+  text-wrap: pretty;
+}
+
 code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
   overflow-wrap: anywhere;
 }
 
-/* v3 editorial type (docs/superpowers/specs/2026-09-25-personal-website-v3-editorial.md).
-   clamp() rather than fixed sizes or breakpoint jumps, because oversized
-   display type is the single most likely thing to overflow a 320px
-   viewport — at 320px both clamps resolve to their minimum. No color here:
-   these only set family/weight/size/tracking/case, never a token. */
-.heading-scene {
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* ---- type ---------------------------------------------------------- */
+
+.display {
   font-family: var(--font-display);
-  font-weight: 800;
-  letter-spacing: -0.03em;
+  font-weight: 900;
+  font-stretch: 125%;
+  font-variation-settings: 'wdth' 125;
   text-transform: uppercase;
-  font-size: clamp(2.75rem, 11vw, 6.5rem);
-  line-height: 0.95;
+  letter-spacing: -0.02em;
+  line-height: 0.86;
 }
 
-.heading-page {
-  font-family: var(--font-display);
-  font-weight: 800;
-  letter-spacing: -0.03em;
+.label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  font-size: clamp(2.25rem, 7vw, 4rem);
-  line-height: 1;
 }
 
-.entry-title {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 1.25rem;
-  letter-spacing: -0.01em;
+.tabular {
+  font-variant-numeric: tabular-nums;
 }
 
-/* The scene cat's one-shot reactions (components/SceneCat.tsx): a hop
-   when it wakes up, a squash-and-bounce when petted, a heart that floats
-   off after a pet, and drifting z's while it sleeps. The reduced-motion
-   block below cuts all of them to a single frame. */
-/* The cat game (components/SceneCat.tsx, CosmeticPickup.tsx,
-   Inventory.tsx) borrows Bento's "Kawaii Sunroom" look so it reads as a
-   piece of that app: Fredoka type, flat sakura/mint/gold fills, chunky 3px
-   rose-taupe borders and hard offset "sticker" shadows, never blurred
-   ones. Gold is kept for rewards (pickups, the item count, "new"), the
-   same rule Bento follows. Values come from Bento's src/theme/theme.ts,
-   scoped to .game rather than :root so they never leak into the site. */
-.game {
-  --g-primary: #DE5A7E;
-  --g-mint: #3FA69C;
-  --g-on-mint-container: #1A4A46;
-  --g-gold: #E9A030;
-  --g-gold-container: #FFF0D4;
-  --g-surface-container: #FFECE8;
-  --g-surface-high: #FFE0D8;
-  --g-ink: #2A1924;
-  --g-muted: #6A5A63;
-  --g-outline: #C7A6A6;
-  --g-shadow: #A07070;
-  font-family: var(--font-game), var(--font-body), sans-serif;
-  color: var(--g-ink);
+/* Pixel art (the R7 screens) scales with nearest-neighbor only. */
+.pixelated {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
 }
 
-.game-hand {
-  font-family: var(--font-hand), cursive;
+/* ---- hero ---------------------------------------------------------- */
+
+.hero-canvas {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
 }
 
-.game-card {
-  background: #FFFFFF;
-  border: 3px solid var(--g-outline);
-  border-radius: 20px;
-  box-shadow: 4px 5px 0 var(--g-shadow);
+/* The real <h1> stays in the DOM for screen readers, search and no-JS
+   visitors. Once the shader has drawn its first frame it takes over the
+   picture, and the text is clipped out of view (never display:none). */
+[data-gl='on'] .hero-fallback {
+  clip-path: inset(50%);
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
 }
 
-.game-sticker {
-  background: var(--g-surface-container);
-  border: 3px solid var(--g-outline);
-  border-radius: 999px;
-  box-shadow: 2px 3px 0 var(--g-shadow);
-  transition: transform 80ms ease, box-shadow 80ms ease;
+/* A 1-bit dither swatch used as a texture on hover states. */
+.dither-bg {
+  background-image: radial-gradient(var(--accent) 0.9px, transparent 1px);
+  background-size: 4px 4px;
 }
 
-.game-sticker:active {
-  transform: translate(2px, 3px);
-  box-shadow: 0 0 0 var(--g-shadow);
+/* ---- experience rows ---------------------------------------------- */
+
+.row {
+  position: relative;
+  isolation: isolate;
 }
 
-.game-tile {
-  background: var(--g-surface-high);
-  border: 2px solid var(--g-outline);
-  border-radius: 12px;
+.row::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--accent);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 380ms cubic-bezier(0.7, 0, 0.2, 1);
 }
 
-/* Bento's StoneButton: presses down into its own shadow. */
-.game-btn {
-  font-family: var(--font-game), sans-serif;
-  font-weight: 600;
-  font-size: 0.875rem;
-  line-height: 1;
-  padding: 0.5rem 0.875rem;
-  border: 3px solid var(--g-outline);
-  border-radius: 14px;
-  background: var(--g-primary);
-  color: #FFFFFF;
-  box-shadow: 3px 4px 0 var(--g-shadow);
-  transition: transform 80ms ease, box-shadow 80ms ease;
+.row:hover::before,
+.row:focus-visible::before {
+  transform: scaleY(1);
+  transform-origin: top;
 }
 
-.game-btn:active {
-  transform: translateY(3px);
-  box-shadow: 1px 1px 0 var(--g-shadow);
+.row:hover,
+.row:focus-visible {
+  color: var(--accent-ink);
 }
 
-.game-btn--quiet {
-  background: #FFFFFF;
-  color: var(--g-ink);
+.row:hover .row-muted,
+.row:focus-visible .row-muted {
+  color: var(--accent-ink);
 }
 
-/* Bento's Ribbon: a tilted uppercase pill. */
-.game-ribbon {
+.row {
+  transition: color 200ms ease;
+}
+
+/* ---- contact ------------------------------------------------------- */
+
+.big-link .arrow {
   display: inline-block;
-  border: 2px solid var(--g-outline);
-  border-radius: 999px;
-  padding: 2px 9px;
-  font-family: var(--font-game), sans-serif;
-  font-weight: 700;
-  font-size: 10px;
-  letter-spacing: 0.12em;
+  transition: transform 300ms cubic-bezier(0.7, 0, 0.2, 1);
+}
+
+.big-link:hover .arrow,
+.big-link:focus-visible .arrow {
+  transform: rotate(-45deg) translateX(0.08em);
+}
+
+.big-link .big-text {
+  background-image: linear-gradient(var(--accent), var(--accent));
+  background-size: 0% 100%;
+  background-repeat: no-repeat;
+  transition: background-size 400ms cubic-bezier(0.7, 0, 0.2, 1), color 200ms ease;
+}
+
+.big-link:hover .big-text,
+.big-link:focus-visible .big-text {
+  background-size: 100% 100%;
+  color: var(--accent-ink);
+}
+
+/* ---- writeup pages ------------------------------------------------- */
+
+.prose-dark h2 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 112%;
+  font-variation-settings: 'wdth' 112;
   text-transform: uppercase;
-  color: #FFFFFF;
-  transform: rotate(-1.5deg);
+  font-size: 1.5rem;
+  margin-top: 3rem;
+  scroll-margin-top: 5rem;
 }
 
-.game-ribbon--mint {
-  background: var(--g-mint);
-  border-color: var(--g-on-mint-container);
+.prose-dark h3 {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-top: 2rem;
 }
 
-.game-ribbon--gold {
-  background: var(--g-gold);
+.prose-dark h3 + p,
+.prose-dark h3 + ul {
+  margin-top: 0.5rem;
 }
 
-/* The item itself pulses, with no ring or glow. It grows by width and
-   height rather than a transform: an animated transform gets its own
-   compositor layer, and that layer showed as a faint pale square around
-   the transparent sprite. The button centers it, so it grows from the
-   middle. */
-@keyframes pickup-pulse {
-  0%, 100% { width: 100%; height: 100%; }
-  50% { width: 122%; height: 122%; }
+.prose-dark p {
+  margin-top: 1rem;
+  color: #c9c7bf;
 }
 
-.pickup-pulse {
-  flex-shrink: 0;
-  max-width: none;
-  animation: pickup-pulse 1600ms ease-in-out infinite;
+.prose-dark li + li {
+  margin-top: 0.5rem;
 }
 
-@keyframes inventory-pulse {
-  0% { transform: scale(1); }
-  35% { transform: scale(1.18) rotate(-6deg); }
-  70% { transform: scale(0.96) rotate(3deg); }
-  100% { transform: scale(1); }
+.prose-dark strong {
+  color: var(--ink);
+  font-weight: 600;
 }
 
-.inventory-pulse {
-  animation: inventory-pulse 500ms ease-out 2;
+.prose-dark code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  color: var(--ink);
+  background: var(--line);
+  padding: 0.1em 0.35em;
 }
 
-@keyframes toast-in {
-  from { transform: translateY(10px) rotate(-1deg); opacity: 0; }
-  to { transform: translateY(0) rotate(0); opacity: 1; }
+.prose-dark ul {
+  margin-top: 1rem;
+  padding-left: 1.25rem;
+  list-style: square;
+  color: #c9c7bf;
 }
 
-.toast-in {
-  animation: toast-in 240ms cubic-bezier(0.34, 1.56, 0.64, 1);
+.prose-dark li::marker {
+  color: var(--accent);
 }
 
-/* The scene cat's one-shot reactions (components/SceneCat.tsx): a hop
-   when it wakes up, a squash-and-bounce when petted, a heart that floats
-   off after a pet, and drifting z's while it sleeps. The reduced-motion
-   block below cuts all of them to a single frame. */
-/* The cosmetic cache (components/CosmeticPickup.tsx, Inventory.tsx): a
-   pickup pulses until collected, the inventory button pulses once after
-   each pickup, and the toast slides up into place. */
-@keyframes pickup-pulse {
-  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgb(194 90 34 / 0.35); }
-  50% { transform: scale(1.08); box-shadow: 0 0 0 10px rgb(194 90 34 / 0); }
+.prose-dark img {
+  margin-top: 1.5rem;
 }
 
-.pickup-pulse {
-  animation: pickup-pulse 1600ms ease-in-out infinite;
-}
-
-@keyframes inventory-pulse {
-  0% { transform: scale(1); box-shadow: 0 0 0 0 rgb(194 90 34 / 0.5); }
-  40% { transform: scale(1.15); }
-  100% { transform: scale(1); box-shadow: 0 0 0 16px rgb(194 90 34 / 0); }
-}
-
-.inventory-pulse {
-  animation: inventory-pulse 600ms ease-out 2;
-}
-
-@keyframes toast-in {
-  from { transform: translateY(8px); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
-}
-
-.toast-in {
-  animation: toast-in 220ms ease-out;
-}
-
-@keyframes cat-hop {
-  0%, 100% { transform: translateY(0); }
-  40% { transform: translateY(-12px); }
-  70% { transform: translateY(0) scaleY(0.94); }
-}
-
-.cat-hop {
-  animation: cat-hop 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
-  transform-origin: bottom center;
-}
-
-@keyframes cat-bounce {
-  0%, 100% { transform: scale(1, 1); }
-  30% { transform: scale(1.08, 0.9); }
-  60% { transform: scale(0.96, 1.06) translateY(-6px); }
-}
-
-.cat-bounce {
-  animation: cat-bounce 380ms ease-out;
-  transform-origin: bottom center;
-}
-
-@keyframes cat-heart {
-  0% { transform: translate(-50%, 0) scale(0.6); opacity: 0; }
-  20% { transform: translate(-50%, -6px) scale(1); opacity: 1; }
-  100% { transform: translate(-50%, -32px) scale(1); opacity: 0; }
-}
-
-.cat-heart {
-  animation: cat-heart 900ms ease-out forwards;
-}
-
-@keyframes cat-zzz {
-  0% { transform: translate(0, 0); opacity: 0; }
-  30% { opacity: 1; }
-  100% { transform: translate(8px, -16px); opacity: 0; }
-}
-
-.cat-zzz {
-  animation: cat-zzz 1800ms ease-in-out infinite;
+.prose-dark a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -372,9 +255,5 @@ code {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
-    /* The spec requires transforms disabled entirely under reduced motion,
-       not just slowed — otherwise hover lifts (ProjectCard's
-       hover:-translate-y-0.5) and the mascot cosmetic drop still move. */
-    transform: none !important;
   }
 }

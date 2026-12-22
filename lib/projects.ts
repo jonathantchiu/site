@@ -15,7 +15,40 @@ export interface Project {
   coverWidth: number;
   coverHeight: number;
   featured: boolean;
+  pixelArt: boolean;
   content: string;
+  gallery: Shot[];
+}
+
+export interface Shot {
+  base: string;
+  alt: string;
+  width: number;
+  height: number;
+  // Pixel art ships as a single PNG at native size (no responsive WebP
+  // set), drawn with nearest-neighbor scaling. `base` is then the full path.
+  pixel?: boolean;
+  // Phone screenshots are drawn inside an iPhone frame.
+  device?: 'phone';
+}
+
+// The <Screenshot /> tags inside a project's MDX double as its gallery: the
+// home page's exploded view stacks them as layers, so the alt text and real
+// dimensions are written once, in the writeup.
+export function parseGallery(content: string): Shot[] {
+  const shots: Shot[] = [];
+  for (const [tag, kind] of content.matchAll(/<(Screenshot|PixelShot)\b[^>]*\/>/g)) {
+    const attr = (name: string) => tag.match(new RegExp(`\\b${name}="([^"]*)"`))?.[1];
+    const pixel = kind === 'PixelShot';
+    const base = attr(pixel ? 'src' : 'base');
+    const alt = attr('alt');
+    if (!base || !alt) continue;
+    const shot: Shot = { base, alt, width: Number(attr('width') ?? 768), height: Number(attr('height') ?? 1024) };
+    if (pixel) shot.pixel = true;
+    if (attr('device') === 'phone') shot.device = 'phone';
+    shots.push(shot);
+  }
+  return shots;
 }
 
 function parse(filename: string): Project {
@@ -40,7 +73,9 @@ function parse(filename: string): Project {
     coverWidth: data.coverWidth !== undefined ? Number(data.coverWidth) : 768,
     coverHeight: data.coverHeight !== undefined ? Number(data.coverHeight) : 1024,
     featured: Boolean(data.featured),
+    pixelArt: Boolean(data.pixelArt),
     content,
+    gallery: parseGallery(content),
   };
 }
 

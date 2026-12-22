@@ -3,13 +3,26 @@ export interface Role {
   org: string;
   title: string;
   dates: string;
-  location: string;
-  logo: string;
+  location?: string;
+  logo?: string;
   blurb: string;
   bullets: string[];
+  // A role that has not started yet: shown with an "Incoming" tag, and
+  // allowed to have no bullets.
+  upcoming?: boolean;
 }
 
 export const ROLES: Role[] = [
+  {
+    id: 'point72',
+    org: 'Point72',
+    title: 'Incoming Software Engineering Intern',
+    dates: 'Summer 2027',
+    location: 'New York, NY',
+    blurb: 'Joining Point72 as a software engineering intern in summer 2027.',
+    bullets: [],
+    upcoming: true,
+  },
   {
     id: 'sofi',
     org: 'SoFi',
@@ -37,21 +50,6 @@ export const ROLES: Role[] = [
     bullets: [
       'Build BruinChat with a multi-developer agile team. It connects UCLA students through group chats generated from the courses they share.',
       'Own the backend services for user profiles, class enrollment, and chat-group matching, and take part in peer code review and sprint planning.',
-    ],
-  },
-  {
-    id: 'deca',
-    org: 'DECA Inc',
-    title: 'Financial Data Analyst & Development Intern',
-    dates: 'Sept 2024 — June 2025',
-    location: 'Renton, WA',
-    logo: '/logos/deca.webp',
-    blurb:
-      'Built a Java ETL tool that took over the weekly financial reporting and cut both the manual work and the pipeline runtime on 10K+ record CSV and Excel datasets.',
-    bullets: [
-      'Delivered a Java ETL tool that parses, cleans, and visualizes financial data from CSV and Excel. It saved 10+ hours of manual work a week.',
-      'Replaced linear scans with hash lookups and batched the sort, which cut pipeline runtime 60% and memory 40% on 10K+ record datasets.',
-      'Automated 10+ weekly financial reports with visualized KPIs, which removed 80% of the manual reporting time.',
     ],
   },
 ];
